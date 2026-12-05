@@ -13,7 +13,7 @@ from langchain_core.messages import (
 )
 
 from langchain_groq import ChatGroq
-from groq import Groq
+
 
 from tools.tavily_tool import tavily_search
 from tools.flight_tool import search_flights

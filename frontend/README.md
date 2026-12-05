@@ -47,9 +47,17 @@ and accepts:
 
 To connect the frontend, follow these 3 simple steps:
 
-### Step A: Expose an API endpoint in Python (e.g., using FastAPI)
+### Step A: Expose an API endpoint in Python (using FastAPI)
 
-Create a lightweight API wrapper (e.g. `server.py` in your root or your preferred backend framework):
+1. Activate your Python virtual environment from the project root and install `fastapi` (if not already installed; `uvicorn` is already in `langgraph_env3`):
+   ```powershell
+   .\langgraph_env3\Scripts\Activate.ps1
+   pip install fastapi
+   ```
+
+2. Ensure PostgreSQL is running and `.env` is configured (since importing `app` from `main.py` connects to `DATABASE_URL` on startup).
+
+3. Create a lightweight API wrapper (e.g., `server.py` in the project root):
 
 ```python
 from fastapi import FastAPI
