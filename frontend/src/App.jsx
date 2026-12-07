@@ -1,19 +1,20 @@
 import React, { useState } from 'react'
+import { APP_SUBTITLE, APP_TITLE, SAMPLE_QUERIES } from './config'
 import { runTravelAgent } from './services/api'
 
 export default function App() {
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(false)
-  const [activeStep, setActiveStep] = useState(0) // 0: idle, 1: flight, 2: hotel, 3: itinerary, 4: final
+  const [activeStep, setActiveStep] = useState(0) // 0: idle, 1: flight, 2: hotel, 3: weather, 4: itinerary
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
   const [activeTab, setActiveTab] = useState('summary')
 
   const agentSteps = [
-    { name: 'Flight Agent', desc: 'Queries flight schedules & routes' },
+    { name: 'Flight Agent', desc: 'Queries flight routes & airline info' },
     { name: 'Hotel Agent', desc: 'Searches top hotels & accommodations' },
+    { name: 'Weather Agent', desc: 'Fetches current weather & forecast' },
     { name: 'Itinerary Agent', desc: 'Builds tailored day-by-day plan' },
-    { name: 'Final Synthesizer', desc: 'Compiles verified travel package' },
   ]
 
   const handleSearch = async (e) => {
@@ -25,10 +26,9 @@ export default function App() {
     setResult(null)
     setActiveStep(1)
 
-    // Simulate multi-agent steps during generation
     const stepInterval = setInterval(() => {
       setActiveStep((prev) => (prev < 4 ? prev + 1 : prev))
-    }, 350)
+    }, 1500)
 
     try {
       const data = await runTravelAgent(query)
@@ -44,12 +44,6 @@ export default function App() {
     }
   }
 
-  const sampleQueries = [
-    '5 days in Paris with flights from JFK',
-    'Weekend getaway to Tokyo with boutique hotels',
-    'Family trip to Rome for 4 days',
-  ]
-
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
       {/* Top Navbar */}
@@ -60,15 +54,13 @@ export default function App() {
               ✈
             </div>
             <div>
-              <h1 className="font-semibold text-slate-900 leading-tight">TravelAgent AI</h1>
-              <p className="text-xs text-slate-500">Multi-Agent Travel & Flight Planner</p>
+              {APP_TITLE && (
+                <h1 className="font-semibold text-slate-900 leading-tight">{APP_TITLE}</h1>
+              )}
+              {APP_SUBTITLE && (
+                <p className="text-xs text-slate-500">{APP_SUBTITLE}</p>
+              )}
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              Frontend Ready (Mock Mode)
-            </span>
           </div>
         </div>
       </header>
@@ -82,7 +74,7 @@ export default function App() {
               Where would you like to travel?
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Ask our autonomous agent graph to discover flights, search hotels, and construct a complete day-by-day itinerary.
+              Ask our autonomous agent graph to discover flights, search hotels, check weather, and construct a complete day-by-day itinerary.
             </p>
           </div>
 
@@ -117,20 +109,22 @@ export default function App() {
             </button>
           </form>
 
-          {/* Prompt Suggestions */}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-slate-400 font-medium">Try:</span>
-            {sampleQueries.map((item, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setQuery(item)}
-                className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
-              >
-                {item}
-              </button>
-            ))}
-          </div>
+          {/* Prompt Suggestions (loaded from .env) */}
+          {SAMPLE_QUERIES.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-xs text-slate-400 font-medium">Try:</span>
+              {SAMPLE_QUERIES.map((item, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setQuery(item)}
+                  className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Multi-Agent Execution Progress Tracker */}
@@ -200,6 +194,7 @@ export default function App() {
                 { id: 'summary', label: 'Summary', icon: '📝' },
                 { id: 'flights', label: 'Flights', icon: '✈️' },
                 { id: 'hotels', label: 'Hotels', icon: '🏨' },
+                { id: 'weather', label: 'Weather', icon: '🌤️' },
                 { id: 'itinerary', label: 'Itinerary', icon: '📅' },
                 { id: 'raw', label: 'State (Debug)', icon: '⚙️' },
               ].map((tab) => (
@@ -252,6 +247,15 @@ export default function App() {
                 </div>
               )}
 
+              {activeTab === 'weather' && (
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-700 mb-3">Weather Agent Findings</h4>
+                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm leading-relaxed whitespace-pre-line text-slate-700">
+                    {result.weather_results}
+                  </div>
+                </div>
+              )}
+
               {activeTab === 'itinerary' && (
                 <div>
                   <h4 className="text-sm font-semibold text-slate-700 mb-3">Generated Day-by-Day Itinerary</h4>
@@ -273,11 +277,6 @@ export default function App() {
           </section>
         )}
       </main>
-
-      {/* Minimal Footer */}
-      <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-400 bg-white">
-        Multi-Agent Travel Planner • React + Vite + Tailwind CSS
-      </footer>
     </div>
   )
 }
